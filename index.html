@@ -22,6 +22,20 @@
         --paper: #fbfbfa;
         --panel: rgba(255, 255, 255, 0.72);
         --accent: #111;
+        --steam: #c9c9c7;
+        --button-hover: #fff;
+      }
+
+      body.night-mode {
+        color-scheme: dark;
+        --ink: #f2f5ff;
+        --muted: #aeb8c9;
+        --faint: rgba(201, 214, 239, 0.24);
+        --paper: #080b14;
+        --panel: rgba(12, 17, 31, 0.72);
+        --accent: #f4d57a;
+        --steam: #7f8aa0;
+        --button-hover: rgba(25, 34, 58, 0.92);
       }
 
       * {
@@ -48,6 +62,15 @@
           Arial,
           sans-serif;
         font-feature-settings: "kern";
+        transition:
+          background 300ms ease,
+          color 300ms ease;
+      }
+
+      body.night-mode {
+        background:
+          radial-gradient(circle at 78% 18%, rgba(244, 213, 122, 0.13), transparent 13rem),
+          linear-gradient(180deg, #060914 0%, #11182a 62%, #10131a 100%);
       }
 
       main {
@@ -64,6 +87,7 @@
       .hero {
         position: absolute;
         inset: 0;
+        z-index: 2;
         display: grid;
         place-items: center;
         gap: 18px;
@@ -95,6 +119,11 @@
         animation: wiggle 600ms ease-in-out;
       }
 
+      body.night-mode .train-emoji,
+      body.night-mode .train {
+        filter: drop-shadow(0 0 12px rgba(244, 213, 122, 0.28));
+      }
+
       .tagline {
         max-width: 28ch;
         color: var(--muted);
@@ -107,7 +136,7 @@
       .train {
         position: fixed;
         left: 0;
-        z-index: 1;
+        z-index: 3;
         font-size: clamp(38px, 6vw, 56px);
         line-height: 1;
         pointer-events: none;
@@ -126,19 +155,119 @@
 
       .steam {
         position: fixed;
-        z-index: 0;
-        color: #c9c9c7;
+        z-index: 2;
+        color: var(--steam);
         font-size: 18px;
         pointer-events: none;
         animation: puff 1400ms ease-out forwards;
         will-change: transform, opacity;
       }
 
-      .mute-toggle {
+      .night-details {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        overflow: hidden;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 300ms ease;
+      }
+
+      body.night-mode .night-details {
+        opacity: 1;
+      }
+
+      .moon {
+        position: absolute;
+        top: clamp(54px, 10vh, 90px);
+        right: clamp(54px, 12vw, 150px);
+        width: 54px;
+        height: 54px;
+        border-radius: 50%;
+        background: #f4d57a;
+        box-shadow:
+          0 0 26px rgba(244, 213, 122, 0.32),
+          inset -12px -4px 0 rgba(224, 189, 94, 0.5);
+      }
+
+      .star {
+        position: absolute;
+        width: 3px;
+        height: 3px;
+        border-radius: 50%;
+        background: #eef4ff;
+        box-shadow: 0 0 10px rgba(238, 244, 255, 0.9);
+      }
+
+      .star:nth-child(2) {
+        top: 15%;
+        left: 18%;
+      }
+
+      .star:nth-child(3) {
+        top: 22%;
+        left: 42%;
+        opacity: 0.72;
+      }
+
+      .star:nth-child(4) {
+        top: 33%;
+        right: 24%;
+        opacity: 0.84;
+      }
+
+      .star:nth-child(5) {
+        top: 48%;
+        left: 12%;
+        opacity: 0.62;
+      }
+
+      .star:nth-child(6) {
+        top: 58%;
+        right: 15%;
+        opacity: 0.7;
+      }
+
+      .platform-lights {
+        position: absolute;
+        right: 0;
+        bottom: 54px;
+        left: 0;
+        height: 34px;
+        background:
+          radial-gradient(circle at 14% 50%, rgba(244, 213, 122, 0.78) 0 2px, transparent 3px),
+          radial-gradient(circle at 35% 50%, rgba(244, 213, 122, 0.7) 0 2px, transparent 3px),
+          radial-gradient(circle at 56% 50%, rgba(244, 213, 122, 0.76) 0 2px, transparent 3px),
+          radial-gradient(circle at 77% 50%, rgba(244, 213, 122, 0.68) 0 2px, transparent 3px),
+          linear-gradient(90deg, transparent, rgba(244, 213, 122, 0.34), transparent);
+        opacity: 0.72;
+      }
+
+      .rails {
+        position: absolute;
+        right: 0;
+        bottom: 36px;
+        left: 0;
+        height: 14px;
+        border-top: 1px solid rgba(201, 214, 239, 0.26);
+        border-bottom: 1px solid rgba(201, 214, 239, 0.18);
+        background: repeating-linear-gradient(
+          90deg,
+          transparent 0 28px,
+          rgba(201, 214, 239, 0.24) 28px 30px
+        );
+      }
+
+      .controls {
         position: fixed;
         top: 16px;
         right: 16px;
         z-index: 10;
+        display: flex;
+        gap: 8px;
+      }
+
+      .icon-toggle {
         display: inline-flex;
         width: 38px;
         height: 38px;
@@ -157,13 +286,17 @@
           transform 150ms ease;
       }
 
-      .mute-toggle:hover {
-        background: #fff;
+      .icon-toggle:hover {
+        background: var(--button-hover);
         border-color: #b8b8b8;
         transform: translateY(-1px);
       }
 
-      .mute-toggle:focus-visible {
+      body.night-mode .icon-toggle:hover {
+        border-color: rgba(244, 213, 122, 0.48);
+      }
+
+      .icon-toggle:focus-visible {
         outline: 2px solid var(--accent);
         outline-offset: 3px;
       }
@@ -266,6 +399,17 @@
   </head>
   <body>
     <main id="dispatcher">
+      <div class="night-details" id="nightDetails" aria-hidden="true">
+        <span class="moon"></span>
+        <span class="star"></span>
+        <span class="star"></span>
+        <span class="star"></span>
+        <span class="star"></span>
+        <span class="star"></span>
+        <span class="platform-lights"></span>
+        <span class="rails"></span>
+      </div>
+
       <div class="hero" id="hero">
         <div class="hero-inner">
           <span class="train-emoji" role="img" aria-label="train">🚂</span>
@@ -273,15 +417,27 @@
         </div>
       </div>
 
-      <button
-        class="mute-toggle"
-        id="mute"
-        type="button"
-        aria-label="Mute"
-        aria-pressed="false"
-      >
-        🔊
-      </button>
+      <div class="controls" aria-label="Display and sound controls">
+        <button
+          class="icon-toggle theme-toggle"
+          id="theme"
+          type="button"
+          aria-label="Turn on night mode"
+          aria-pressed="false"
+        >
+          🌙
+        </button>
+
+        <button
+          class="icon-toggle mute-toggle"
+          id="mute"
+          type="button"
+          aria-label="Mute"
+          aria-pressed="false"
+        >
+          🔊
+        </button>
+      </div>
 
       <div class="counter" id="counter" aria-live="polite">0 trains dispatched</div>
     </main>
@@ -297,8 +453,10 @@
 
       const dispatcher = document.querySelector("#dispatcher");
       const hero = document.querySelector("#hero");
+      const themeButton = document.querySelector("#theme");
       const muteButton = document.querySelector("#mute");
       const counter = document.querySelector("#counter");
+      const themeColor = document.querySelector('meta[name="theme-color"]');
       const choo = new Audio("./public/choo-choo.mp3");
       choo.preload = "auto";
 
@@ -308,6 +466,11 @@
       let lastLane = -1;
       let lastDirection = "rtl";
       let muted = localStorage.getItem("wtc:muted") === "1";
+      const savedTheme = localStorage.getItem("wtc:theme");
+      let nightMode =
+        savedTheme === "night" ||
+        (savedTheme === null &&
+          window.matchMedia("(prefers-color-scheme: dark)").matches);
 
       function pick(items) {
         return items[Math.floor(Math.random() * items.length)];
@@ -318,6 +481,18 @@
         muteButton.setAttribute("aria-label", muted ? "Unmute" : "Mute");
         muteButton.setAttribute("aria-pressed", String(muted));
         localStorage.setItem("wtc:muted", muted ? "1" : "0");
+      }
+
+      function syncThemeButton() {
+        document.body.classList.toggle("night-mode", nightMode);
+        themeButton.textContent = nightMode ? "☀️" : "🌙";
+        themeButton.setAttribute(
+          "aria-label",
+          nightMode ? "Turn off night mode" : "Turn on night mode",
+        );
+        themeButton.setAttribute("aria-pressed", String(nightMode));
+        themeColor.setAttribute("content", nightMode ? "#080b14" : "#ffffff");
+        localStorage.setItem("wtc:theme", nightMode ? "night" : "day");
       }
 
       function updateCounter() {
@@ -404,6 +579,12 @@
         syncMuteButton();
       });
 
+      themeButton.addEventListener("click", (event) => {
+        event.stopPropagation();
+        nightMode = !nightMode;
+        syncThemeButton();
+      });
+
       window.addEventListener("keydown", (event) => {
         if (event.code === "Space" || event.code === "Enter") {
           event.preventDefault();
@@ -411,9 +592,13 @@
         } else if (event.key === "m" || event.key === "M") {
           muted = !muted;
           syncMuteButton();
+        } else if (event.key === "n" || event.key === "N") {
+          nightMode = !nightMode;
+          syncThemeButton();
         }
       });
 
+      syncThemeButton();
       syncMuteButton();
       updateCounter();
     </script>
